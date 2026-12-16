@@ -114,7 +114,7 @@ th,td{padding:11px 12px}
   <label for="bagType">Bag type</label>
   <select id="bagType">
    <option value="sonic">Sonic Weld Box Bag</option>
-   <option value="stitch">Stitch Bag · template to be configured</option>
+   <option value="stitch">Stitched Bag</option>
   </select>
  </div>
  <div id="dimensionFields">
@@ -169,46 +169,39 @@ function dimV(x,a,b,label){
 }
 function render(){
  const L=val('length'),H=val('height'),G=val('gusset'),half=G/2,unit=$('units').value,f=n=>fmt(n*(unit==='cm'?2.54:1))+' '+unit;
- const panels=[half,L,half,half,L,half],W=panels.reduce((a,b)=>a+b,0),flap=half;
+ const isStitch=$('bagType').value==='stitch'; const panels=isStitch?[L,G,L,G]:[half,L,half,half,L,half],W=panels.reduce((a,b)=>a+b,0),flap=isStitch?G:half;
  const scale=Math.min(23,850/W,340/(H+flap+1)),left=78,top=250,bodyW=W*scale,bodyH=H*scale,flapH=flap*scale;
  const x=[0];panels.forEach(p=>x.push(x[x.length-1]+p*scale));
  const width=Math.max(1120,bodyW+156),height=Math.max(700,top+bodyH+flapH+115),bottom=top+bodyH;
  const svg=$('drawing');svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
  let s=`<defs><marker id="arr" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#222"/></marker></defs><rect width="100%" height="100%" fill="#fff"/>
- <g transform="translate(78 42)">
- <path d="M12 25 Q12 18 18 18 L18 8 Q18 3 22 3 Q26 3 26 8 L26 18 L44 18 L44 8 Q44 3 48 3 Q52 3 52 8 L52 18 Q59 18 59 26 L64 75 Q65 82 58 84 L17 84 Q9 82 10 75Z" fill="#2e9b50"/>
- <path d="M23 64 Q32 52 40 63 Q48 52 55 61 Q48 75 37 76 Q28 75 23 64Z" fill="#fff"/><path d="M39 73 Q39 62 47 55 M39 73 Q33 62 28 60" fill="none" stroke="#2e9b50" stroke-width="2.2" stroke-linecap="round"/>
- <text x="74" y="54" font-family="Arial Narrow,Arial,sans-serif" font-size="30" font-weight="900" letter-spacing="-.8" fill="#24272b">1-800-GOT-BAGS</text><path d="M75 63 H365" stroke="#348e50" stroke-width="2"/></g>
- <text x="${width-28}" y="52" text-anchor="end" font-size="19" font-weight="800" fill="#111">SONIC WELD BOX BAG SIZE</text>
+ <g transform="translate(78 42)"><text x="0" y="54" font-family="Arial,sans-serif" font-size="27" font-weight="800" letter-spacing=".4" fill="#278b4b">1800-GOT-BAGS</text><path d="M0 63 H225" stroke="#348e50" stroke-width="2"/></g>
+ <text x="${width-28}" y="52" text-anchor="end" font-size="19" font-weight="800" fill="#111">${isStitch?'STITCHED BAG SIZE':'SONIC WELD BOX BAG SIZE'}</text>
  <text x="${width-28}" y="80" text-anchor="end" font-size="17">LENGTH : ${f(L).toUpperCase()}</text><text x="${width-28}" y="106" text-anchor="end" font-size="17">GUSSET : ${f(G).toUpperCase()}</text><text x="${width-28}" y="132" text-anchor="end" font-size="17">HEIGHT : ${f(H).toUpperCase()}</text>`;
  panels.forEach((p,i)=>{s+=`<rect x="${left+x[i]}" y="${top}" width="${p*scale}" height="${bodyH}" fill="#fff" stroke="#8d8d8d" stroke-width="1.05"/>`;});
  const inset=Math.min(half*scale*.42,L*scale*.14);
- [[1,2],[4,5]].forEach(([a,b])=>{const xa=left+x[a],xb=left+x[b];s+=`<path d="M${xa} ${bottom} L${xa+inset} ${bottom+flapH} L${xb-inset} ${bottom+flapH} L${xb} ${bottom} Z" fill="#fff" stroke="#8d8d8d" stroke-width="1.05"/>`;});
- [[1,2],[4,5]].forEach(([a,b])=>{const pw=(x[b]-x[a]),cx=left+(x[a]+x[b])/2,ox=pw*.31,sw=Math.max(24,scale*1.25),ix=Math.max(10,ox-sw),hh=Math.min(bodyH*.31,Math.max(75,half*scale*1.2)),y=top+1;
+ (isStitch?[[0,1]]:[[1,2],[4,5]]).forEach(([a,b])=>{const xa=left+x[a],xb=left+x[b],inset=Math.min(half*scale*.42,(xb-xa)*.14);s+=`<path d="M${xa} ${bottom} L${xa+inset} ${bottom+flapH} L${xb-inset} ${bottom+flapH} L${xb} ${bottom} Z" fill="#fff" stroke="#8d8d8d" stroke-width="1.05"/>`;});
+ (isStitch?[[0,1],[2,3]]:[[1,2],[4,5]]).forEach(([a,b])=>{const pw=(x[b]-x[a]),cx=left+(x[a]+x[b])/2,ox=pw*.31,sw=Math.max(24,scale*1.25),ix=Math.max(10,ox-sw),hh=Math.min(bodyH*.31,Math.max(75,half*scale*1.2)),y=top+1;
  s+=`<path d="M ${cx-ox} ${y} C ${cx-ox*.78} ${y-hh*.78}, ${cx-ox*.42} ${y-hh}, ${cx} ${y-hh} C ${cx+ox*.42} ${y-hh}, ${cx+ox*.78} ${y-hh*.78}, ${cx+ox} ${y} L ${cx+ix} ${y} C ${cx+ix*.82} ${y-hh*.78+sw*.25}, ${cx+ix*.42} ${y-hh+sw}, ${cx} ${y-hh+sw} C ${cx-ix*.42} ${y-hh+sw}, ${cx-ix*.82} ${y-hh*.78+sw*.25}, ${cx-ix} ${y} Z" fill="${loopColor}"/>`;});
  const dh=(aa,bb,y,label)=>`<line x1="${aa}" y1="${y}" x2="${bb}" y2="${y}" stroke="#222" marker-start="url(#arr)" marker-end="url(#arr)"/><line x1="${aa}" y1="${y+3}" x2="${aa}" y2="${top}" stroke="#aaa"/><line x1="${bb}" y1="${y+3}" x2="${bb}" y2="${top}" stroke="#aaa"/><rect x="${(aa+bb)/2-30}" y="${y-17}" width="60" height="15" fill="white"/><text x="${(aa+bb)/2}" y="${y-5}" text-anchor="middle" font-size="13">${label}</text>`;
  const dv=(xx,aa,bb,label)=>`<line x1="${xx}" y1="${aa}" x2="${xx}" y2="${bb}" stroke="#222" marker-start="url(#arr)" marker-end="url(#arr)"/><text x="${xx-8}" y="${(aa+bb)/2}" text-anchor="middle" font-size="13" transform="rotate(-90 ${xx-8} ${(aa+bb)/2})">${label}</text>`;
- dv(left-26,top,bottom,f(H));panels.forEach((p,i)=>{s+=dh(left+x[i],left+x[i+1],(i===2||i===3)?top-27:top-3,f(p));});s+=dh(left+x[2],left+x[4],top-55,f(G));
- [[1,2],[4,5]].forEach(([aa])=>dv(left+x[aa]-8,bottom,bottom+flapH,f(flap)));
- const labelY=bottom+flapH+45,names=['SIDE','FRONT','SIDE','SIDE','BACK','SIDE'];panels.forEach((p,i)=>{s+=`<text x="${left+(x[i]+x[i+1])/2}" y="${labelY}" text-anchor="middle" font-size="12" font-weight="700" fill="#555f6c">${names[i]}</text>`;});
- s+=`<text x="${left+bodyW/2}" y="${labelY+22}" text-anchor="middle" font-size="12" fill="#596575">BOTTOM FLAP DEPTH = G ÷ 2</text>`;svg.innerHTML=s;
+ dv(left-26,top,bottom,f(H));panels.forEach((p,i)=>{s+=dh(left+x[i],left+x[i+1],top-3,f(p));});if(isStitch){s+=dh(left,left+bodyW,top-55,f(W));}else{s+=dh(left+x[2],left+x[4],top-55,f(G));}
+ (isStitch?[[0,1]]:[[1,2],[4,5]]).forEach(([aa])=>dv(left+x[aa]-8,bottom,bottom+flapH,f(flap)));
+ const labelY=bottom+flapH+45,names=isStitch?['FRONT','SIDE','BACK','SIDE']:['SIDE','FRONT','SIDE','SIDE','BACK','SIDE'];panels.forEach((p,i)=>{s+=`<text x="${left+(x[i]+x[i+1])/2}" y="${labelY}" text-anchor="middle" font-size="12" font-weight="700" fill="#555f6c">${names[i]}</text>`;});
+ s+=`<text x="${left+bodyW/2}" y="${labelY+22}" text-anchor="middle" font-size="12" fill="#596575">${isStitch?"BOTTOM PANEL DEPTH = G":"BOTTOM FLAP DEPTH = G ÷ 2"}</text>`;svg.innerHTML=s;
  $('flatWidth').textContent=f(W);$('halfG').textContent=f(half);$('bottomDepth').textContent=f(flap);$('panelHeight').textContent=f(H);
- const rows=[['Front panel','L',f(L)],['Back panel','L',f(L)],['Left gusset','G ÷ 2',f(half)],['Right gusset','G ÷ 2',f(half)],['Centre gusset','G/2 + G/2',f(G)],['Bottom flap depth','G ÷ 2',f(flap)],['Total flat width','2L + 2G',f(W)],['Body height','H',f(H)]];
+ const rows=isStitch?[['Front panel','L',f(L)],['Side gusset','G',f(G)],['Back panel','L',f(L)],['Side gusset','G',f(G)],['Bottom panel depth','G',f(G)],['Total flat width','2L + 2G',f(W)],['Body height','H',f(H)]]:[['Front panel','L',f(L)],['Back panel','L',f(L)],['Left gusset','G ÷ 2',f(half)],['Right gusset','G ÷ 2',f(half)],['Centre gusset','G/2 + G/2',f(G)],['Bottom flap depth','G ÷ 2',f(flap)],['Total flat width','2L + 2G',f(W)],['Body height','H',f(H)]];
  $('measureRows').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td></tr>`).join('');
+ $('.rules').innerHTML=isStitch?'<b>Stitched Bag calculation rules</b><br>• Panel sequence = L + G + L + G<br>• Bottom panel depth = G<br>• Front & back panels = Length each<br>• Side panels = full gusset each':'<b>Sonic Weld Box calculation rules</b><br>• Left & right gusset = G ÷ 2 each<br>• Bottom flap depth = G ÷ 2<br>• Centre gusset = G/2 + G/2<br>• Front & back panel = Length each';
 }
 ['length','height','gusset','units'].forEach(id=>$(id).addEventListener('input',()=>{render();}));
 $('swatches').addEventListener('click',e=>{const b=e.target.closest('button[data-color]');if(!b)return;loopColor=b.dataset.color;$('customColor').value=loopColor;document.querySelectorAll('.swatch').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render();});
 $('customColor').addEventListener('input',e=>{loopColor=e.target.value;document.querySelectorAll('.swatch').forEach(x=>x.setAttribute('aria-pressed','false'));render();});
-$('bagType').addEventListener('change',e=>{
- if(e.target.value==='stitch'){
-  $('status').textContent='Stitch Bag is added to the bag selector. Its own construction rules and dieline will be configured separately; Sonic Weld Box preview remains selected for now.';
-  e.target.value='sonic';
- }else{$('status').textContent='Sonic Weld Box template selected.'}
-});
+$('bagType').addEventListener('change',()=>{render();$('status').textContent=$('bagType').value==='stitch'?'Stitched Bag template selected.':'Sonic Weld Box template selected.';});
 $('downloadSvg').onclick=()=>{
  const clone=$('drawing').cloneNode(true);clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
  const blob=new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml'});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sonic-weld-box-dieline.svg';a.click();URL.revokeObjectURL(a.href);
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=$('bagType').value==='stitch'?'stitched-bag-dieline.svg':'sonic-weld-box-dieline.svg';a.click();URL.revokeObjectURL(a.href);
  $('status').textContent='SVG downloaded. Open it in Illustrator or CorelDRAW to edit the vector elements.';
 };
 $('printPdf').onclick=async()=>{
@@ -235,7 +228,7 @@ $('printPdf').onclick=async()=>{
   const drawW=canvas.width*ratio,drawH=canvas.height*ratio;
   doc.addImage(canvas.toDataURL('image/png'),'PNG',(pageW-drawW)/2,(pageH-drawH)/2,drawW,drawH,undefined,'FAST');
   const clean=v=>String(v).replace(/[^0-9.]/g,'');
-  const filename='Sonic-Weld-'+clean($('length').value)+'x'+clean($('height').value)+'x'+clean($('gusset').value)+'.pdf';
+  const prefix=$('bagType').value==='stitch'?'Stitched-Bag-':'Sonic-Weld-';const filename=prefix+clean($('length').value)+'x'+clean($('height').value)+'x'+clean($('gusset').value)+'.pdf';
   const pdfBlob=doc.output('blob');
   const pdfFile=new File([pdfBlob],filename,{type:'application/pdf'});
   if(navigator.share && navigator.canShare && navigator.canShare({files:[pdfFile]})){
