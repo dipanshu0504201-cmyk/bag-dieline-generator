@@ -100,6 +100,18 @@ th,td{padding:11px 12px}
  .canvas{border-radius:11px}
 }
 
+.preview-grid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px;align-items:stretch}
+.model-card{border:1px solid #e1e7ee;border-radius:13px;background:linear-gradient(155deg,#f7f9fc,#edf1f5);padding:13px;display:flex;flex-direction:column;min-width:0}
+.model-title{font-weight:750;font-size:14px}.model-note{font-size:11px;color:var(--muted);margin:2px 0 8px}
+.model-stage{height:300px;display:grid;place-items:center;perspective:900px;overflow:hidden;position:relative;border-radius:10px;background:radial-gradient(ellipse at 50% 42%,#fff 0%,#f3f5f8 68%,#e9edf2 100%)}
+.bag3d{--bag-w:150px;--bag-h:205px;--bag-d:70px;--bag-color:#e9232c;position:relative;width:var(--bag-w);height:var(--bag-h);transform-style:preserve-3d;transform:rotateX(-9deg) rotateY(-28deg);transition:width .25s,height .25s}
+.bag-face{position:absolute;box-sizing:border-box;backface-visibility:hidden;border:1.5px solid #b9c3ce;background:linear-gradient(145deg,#fff,#f0f3f6);box-shadow:inset 0 0 0 1px #ffffffb8}
+.bag-front,.bag-back{width:var(--bag-w);height:var(--bag-h);left:0;top:0}.bag-front{transform:translateZ(calc(var(--bag-d)/2));background:linear-gradient(145deg,#fff,#edf1f5)}.bag-back{transform:rotateY(180deg) translateZ(calc(var(--bag-d)/2));background:#e9edf2}
+.bag-left,.bag-right{width:var(--bag-d);height:var(--bag-h);top:0}.bag-left{left:calc((var(--bag-d) - var(--bag-w))/2);transform:rotateY(-90deg) translateZ(calc(var(--bag-w)/2));background:linear-gradient(90deg,#dce2e9,#f8fafc)}.bag-right{right:calc((var(--bag-d) - var(--bag-w))/2);transform:rotateY(90deg) translateZ(calc(var(--bag-w)/2));background:linear-gradient(90deg,#e3e8ee,#cfd7e0)}
+.bag-bottom{width:var(--bag-w);height:var(--bag-d);left:0;top:calc((var(--bag-h) - var(--bag-d))/2);transform:rotateX(90deg) translateZ(calc(var(--bag-h)/2));background:#e3e8ee}
+.bag-handle{position:absolute;left:29%;top:-45px;width:42%;height:55px;border:7px solid var(--bag-color);border-bottom:0;border-radius:55% 55% 0 0;transform:translateZ(calc(var(--bag-d)/2 + 2px))}.bag-brandline{position:absolute;left:12%;right:12%;top:54%;height:1px;background:#dce2e9;transform:translateZ(calc(var(--bag-d)/2 + 1px))}
+.model-controls{margin-top:auto;padding-top:10px}.model-controls label{font-size:11px;font-weight:700;display:flex;justify-content:space-between}.model-controls input{width:100%;accent-color:#1b2735;margin:9px 0}.model-actions{display:flex;gap:7px}.model-actions .btn{flex:1;min-height:36px;padding:8px;font-size:12px}.model-state{font-size:11px;color:var(--muted);text-align:center;margin-top:7px}
+#drawing{min-width:680px}.canvas{min-height:400px}@media(max-width:1100px){.preview-grid{grid-template-columns:minmax(0,1fr) 235px}.model-stage{height:260px}}@media(max-width:760px){.preview-grid{grid-template-columns:1fr}.model-card{order:-1}.model-stage{height:250px}.model-card .model-controls{max-width:460px;width:100%;margin:0 auto}}
 </style>
 </head>
 <body>
@@ -146,7 +158,10 @@ th,td{padding:11px 12px}
 </aside>
 <section class="workspace">
  <div class="workspace-head"><div><h2>Live dieline preview</h2><p>Measurements are displayed around the drawing, not over the centre of the panels.</p></div><button class="btn outline" id="reset">Reset dimensions</button></div>
- <div class="canvas"><svg id="drawing" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sonic weld box bag dieline preview"></svg></div>
+ <div class="preview-grid">
+  <div class="canvas"><svg id="drawing" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sonic weld box bag dieline preview"></svg></div>
+  <aside class="model-card"><div class="model-title">3D bag preview</div><div class="model-note">Slide to flatten or form the bag.</div><div class="model-stage"><div class="bag3d" id="bag3d"><div class="bag-face bag-front"><div class="bag-handle"></div><div class="bag-brandline"></div></div><div class="bag-face bag-back"></div><div class="bag-face bag-left"></div><div class="bag-face bag-right"></div><div class="bag-face bag-bottom"></div></div></div><div class="model-controls"><label for="foldSlider"><span>FLAT ↔ FORMED</span><span id="foldValue">100%</span></label><input id="foldSlider" type="range" min="0" max="100" value="100"><div class="model-actions"><button class="btn outline" id="flattenBtn" type="button">Flatten</button><button class="btn primary" id="formBtn" type="button">Form bag</button></div><div class="model-state" id="modelState">Fully formed · open top</div></div></aside>
+ </div>
  <div class="metrics">
   <div class="metric"><b id="flatWidth">40.5 in</b><span>Total flat width</span></div>
   <div class="metric"><b id="halfG">3.5 in</b><span>Each side gusset</span></div>
@@ -183,14 +198,15 @@ function render(){
  <text x="${width-28}" y="64" text-anchor="end" font-size="15">LENGTH : ${f(L).toUpperCase()}</text>
  <text x="${width-28}" y="88" text-anchor="end" font-size="15">GUSSET : ${f(G).toUpperCase()}</text>
  <text x="${width-28}" y="112" text-anchor="end" font-size="15">HEIGHT : ${f(H).toUpperCase()}</text>
- <rect x="${left}" y="${top}" width="${bodyW}" height="${bodyH}" fill="none" stroke="#888" stroke-width="1.15"/>`;
- x.slice(1,-1).forEach(xx=>s+=`<line x1="${left+xx}" y1="${top}" x2="${left+xx}" y2="${bottom}" stroke="#999" stroke-width="1"/>`);
+ panels.forEach((p,i)=>{s+=`<rect x="${left+x[i]}" y="${top}" width="${p*scale}" height="${bodyH}" fill="${i===1||i===4?"#ffffff":"#f8fafc"}" stroke="#8994a2" stroke-width="1.15"/>`});`;
+ // Dashed internal crease lines are overlaid on the individually boxed panels.
+ x.slice(1,-1).forEach(xx=>s+=`<line x1="${left+xx}" y1="${top}" x2="${left+xx}" y2="${bottom}" stroke="#7f8b99" stroke-width=".8" stroke-dasharray="4 2"/>`);
  // Bottom flaps below the two main body panels
  const inset=Math.min(half*scale*.42,L*scale*.14);
  [[1,2],[4,5]].forEach(([a,b])=>{
   const xa=left+x[a],xb=left+x[b];
-  s+=`<path d="M${xa} ${bottom}L${xa+inset} ${bottom+flapH}L${xb-inset} ${bottom+flapH}L${xb} ${bottom}" fill="none" stroke="#888" stroke-width="1.1"/>`;
-  s+=dimV(xa-12,bottom,bottom+flapH,`${fmt(flap)} in`);
+  s+=`<path d="M${xa} ${bottom}L${xa+inset} ${bottom+flapH}L${xb-inset} ${bottom+flapH}L${xb} ${bottom}Z" fill="#f8fafc" stroke="#8994a2" stroke-width="1.15"/>`;
+  s+=dimV(xa-12,bottom,bottom+flapH,f(flap));
  });
  // Loop arches on front and back panels
  [[1,2],[4,5]].forEach(([a,b])=>{
@@ -198,10 +214,10 @@ function render(){
   const hh=Math.min(bodyH*.30,Math.max(25,half*scale*.9)),y=top+1;
   s+=`<path d="M${cx-hw/2} ${y} C${cx-hw*.42} ${y-hh*.85},${cx-hw*.22} ${y-hh},${cx} ${y-hh} C${cx+hw*.22} ${y-hh},${cx+hw*.42} ${y-hh*.85},${cx+hw/2} ${y}" fill="none" stroke="${loopColor}" stroke-width="${Math.max(5,scale*.44)}"/>`;
  });
- s+=dimV(left-34,top,bottom,`${fmt(H)} in`);
+ s+=dimV(left-34,top,bottom,f(H));
  // Panel width dimensions across the top, with two rows to prevent labels colliding
- panels.forEach((p,i)=>{const row=(i===2||i===3)?top-43:top-18;s+=dimH(left+x[i],left+x[i+1],row,`${fmt(p)} in`,top)});
- s+=dimH(left+x[2],left+x[4],top-72,`${fmt(G)} in`,top);
+ panels.forEach((p,i)=>{const row=(i===2||i===3)?top-43:top-18;s+=dimH(left+x[i],left+x[i+1],row,f(p),top)});
+ s+=dimH(left+x[2],left+x[4],top-72,f(G),top);
  // Side labels sit outside the panels, aligned to each panel rather than inside its centre
  const labelY=bottom+flapH+47;
  const names=['SIDE','FRONT','SIDE','SIDE','BACK','SIDE'];
@@ -215,9 +231,18 @@ function render(){
  const rows=[['Front panel','L',f(L)],['Back panel','L',f(L)],['Left gusset','G ÷ 2',f(half)],['Right gusset','G ÷ 2',f(half)],['Centre gusset','G/2 + G/2',f(G)],['Bottom flap depth','G ÷ 2',f(flap)],['Total flat width','2L + 2G',f(W)],['Body height','H',f(H)]];
  $('measureRows').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td></tr>`).join('');
 }
-['length','height','gusset','units'].forEach(id=>$(id).addEventListener('input',render));
-$('swatches').addEventListener('click',e=>{const b=e.target.closest('button[data-color]');if(!b)return;loopColor=b.dataset.color;$('customColor').value=loopColor;document.querySelectorAll('.swatch').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()});
-$('customColor').addEventListener('input',e=>{loopColor=e.target.value;document.querySelectorAll('.swatch').forEach(x=>x.setAttribute('aria-pressed','false'));render()});
+['length','height','gusset','units'].forEach(id=>$(id).addEventListener('input',()=>{render();update3D()}));
+function update3D(){
+ const amount=Number($('foldSlider').value)/100,L=val('length'),H=val('height'),G=val('gusset'),stage=$('bag3d');
+ const ratio=Math.min(165/L,190/H),w=Math.max(72,L*ratio),h=Math.max(90,H*ratio),d=Math.max(2,G*ratio*amount);
+ stage.style.setProperty('--bag-w',w+'px');stage.style.setProperty('--bag-h',h+'px');stage.style.setProperty('--bag-d',d+'px');stage.style.setProperty('--bag-color',loopColor);
+ $('foldValue').textContent=Math.round(amount*100)+'%';$('modelState').textContent=amount<.08?'Flat / collapsed':amount>.92?'Fully formed · open top':'Partially opened · '+Math.round(amount*100)+'%';
+}
+$('foldSlider').addEventListener('input',update3D);
+$('flattenBtn').addEventListener('click',()=>{$('foldSlider').value=0;update3D()});
+$('formBtn').addEventListener('click',()=>{$('foldSlider').value=100;update3D()});
+$('swatches').addEventListener('click',e=>{const b=e.target.closest('button[data-color]');if(!b)return;loopColor=b.dataset.color;$('customColor').value=loopColor;document.querySelectorAll('.swatch').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render();update3D()});
+$('customColor').addEventListener('input',e=>{loopColor=e.target.value;document.querySelectorAll('.swatch').forEach(x=>x.setAttribute('aria-pressed','false'));render();update3D()});
 $('bagType').addEventListener('change',e=>{
  if(e.target.value==='stitch'){
   $('status').textContent='Stitch Bag is added to the bag selector. Its own construction rules and dieline will be configured separately; Sonic Weld Box preview remains selected for now.';
@@ -273,8 +298,8 @@ $('printPdf').onclick=async()=>{
   else{console.error('PDF export error:',err);$('status').textContent='PDF export failed: '+(err&&err.message?err.message:'Please refresh and try again.')}
  }finally{if(objectUrl)URL.revokeObjectURL(objectUrl);btn.disabled=false;btn.textContent='Download PDF'}
 };
-$('reset').onclick=()=>{$('length').value=13;$('height').value=13;$('gusset').value=7;$('units').value='in';loopColor='#e9232c';$('customColor').value=loopColor;document.querySelectorAll('.swatch').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.color===loopColor)));$('status').textContent='Dimensions reset to 13 × 13 × 7 inches.';render()};
-render();
+$('reset').onclick=()=>{$('length').value=13;$('height').value=13;$('gusset').value=7;$('units').value='in';loopColor='#e9232c';$('customColor').value=loopColor;document.querySelectorAll('.swatch').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.color===loopColor)));$('status').textContent='Dimensions reset to 13 × 13 × 7 inches.';render();update3D()};
+render();update3D();
 </script>
 </body>
 </html>
