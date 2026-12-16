@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f3f5f8">
 <title>1-800-GOT-BAGS | Dieline Studio</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/svg2pdf.js/2.2.3/svg2pdf.umd.min.js"></script>
 <style>
 :root{--ink:#18212b;--muted:#687586;--line:#dce2e9;--bg:#f3f5f8;--green:#19834a}
 *{box-sizing:border-box}
@@ -95,7 +97,7 @@ th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{co
   </div>
  </div>
  <div class="field"><label for="units">Measurement units</label><select id="units"><option value="in">Inches</option><option value="cm">Centimetres</option></select></div>
- <div class="actions"><button class="btn primary" id="downloadSvg">Download SVG</button><button class="btn secondary" id="printPdf">Export PDF</button></div>
+ <div class="actions"><button class="btn primary" id="downloadSvg">Download SVG</button><button class="btn secondary" id="printPdf">Download PDF</button></div>
  <div class="rules"><b>Sonic Weld Box calculation rules</b><br>• Left & right gusset = G ÷ 2 each<br>• Bottom flap depth = G ÷ 2<br>• Centre gusset = G/2 + G/2<br>• Front & back panel = Length each</div>
  <div class="toast" id="status" aria-live="polite"></div>
 </aside>
@@ -185,11 +187,27 @@ $('downloadSvg').onclick=()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sonic-weld-box-dieline.svg';a.click();URL.revokeObjectURL(a.href);
  $('status').textContent='SVG downloaded. Open it in Illustrator or CorelDRAW to edit the vector elements.';
 };
-$('printPdf').onclick=()=>{
- const w=window.open('','_blank');if(!w){$('status').textContent='Allow pop-ups to export the PDF.';return}
- const svg=$('drawing').outerHTML;
- w.document.write(`<html><head><title>Sonic Weld Box Dieline</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>@page{size:A3 landscape;margin:10mm}body{margin:0}svg{width:100%;height:auto;max-height:95vh}</style></head><body>${svg}<script>window.onload=()=>window.print()<\/script></body></html>`);
- w.document.close();$('status').textContent='In the print window, select Save as PDF.';
+$('printPdf').onclick=async()=>{
+ const btn=$('printPdf');
+ if(!window.jspdf || !window.jspdf.jsPDF){$('status').textContent='PDF library could not load. Check your internet connection and try again.';return}
+ btn.disabled=true;btn.textContent='Creating PDF…';$('status').textContent='Preparing your vector PDF…';
+ try{
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a3',compress:true});
+  const svg=$('drawing').cloneNode(true);
+  const vb=svg.getAttribute('viewBox').trim().split(/\s+/).map(Number);
+  const aspect=vb[2]/vb[3],pageW=400,pageH=277;
+  let drawW=pageW,drawH=drawW/aspect;
+  if(drawH>pageH){drawH=pageH;drawW=drawH*aspect}
+  const x=(420-drawW)/2,y=(297-drawH)/2;
+  await doc.svg(svg,{x,y,width:drawW,height:drawH});
+  const L=$('length').value,H=$('height').value,G=$('gusset').value;
+  const safe=v=>String(v).replace(/[^0-9.]/g,'');
+  doc.save('Sonic-Weld-'+safe(L)+'x'+safe(H)+'x'+safe(G)+'.pdf');
+  $('status').textContent='PDF downloaded successfully. Vector artwork is ready for print.';
+ }catch(err){
+  console.error(err);$('status').textContent='PDF export failed. Please refresh the page and try again.';
+ }finally{btn.disabled=false;btn.textContent='Download PDF'}
 };
 $('reset').onclick=()=>{$('length').value=13;$('height').value=13;$('gusset').value=7;$('units').value='in';loopColor='#e9232c';$('customColor').value=loopColor;document.querySelectorAll('.swatch').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.color===loopColor)));$('status').textContent='Dimensions reset to 13 × 13 × 7 inches.';render()};
 render();
