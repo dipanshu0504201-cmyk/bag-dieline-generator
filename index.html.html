@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f5f8">
+<title>1-800-GOT-BAGS | Dieline Studio</title>
+<style>
+:root{--ink:#18212b;--muted:#687586;--line:#dce2e9;--bg:#f3f5f8;--green:#19834a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header strong{font-size:17px;letter-spacing:.02em}header small{display:block;color:var(--muted);font-size:12px}
+.pill{font-size:12px;font-weight:700;color:#176b3b;background:#e8f5ed;padding:7px 11px;border-radius:30px;white-space:nowrap}
+main{max-width:1500px;margin:20px auto;padding:0 18px;display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px}
+.panel,.workspace{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 4px 18px #17212b08}
+.panel{padding:18px;height:max-content}.workspace{padding:18px;min-width:0}
+h1{font-size:20px;margin:0 0 3px}h2{font-size:16px;margin:0 0 4px}.sub{color:var(--muted);font-size:12px;margin:0 0 17px}
+.field{margin:14px 0}.field label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:650;margin-bottom:7px}
+.unit{font-size:11px;color:var(--muted);font-weight:500}
+input,select{font:inherit}
+.field input[type=number],.field select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:var(--ink);font-size:16px}
+.color-area{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfcfd}
+.wheel-row{display:flex;align-items:center;gap:13px}
+.wheel-input{width:78px;height:78px;flex:none;border:0;padding:0;border-radius:50%;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);overflow:hidden;cursor:pointer}
+.wheel-input::-webkit-color-swatch-wrapper{padding:8px}.wheel-input::-webkit-color-swatch{border:3px solid #fff;border-radius:50%;box-shadow:0 1px 5px #0003}
+.wheel-input::-moz-color-swatch{border:5px solid #fff;border-radius:50%}
+.wheel-copy b{display:block;font-size:14px}.wheel-copy span{font-size:12px;color:var(--muted)}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.swatch{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #b9c3cf;cursor:pointer;padding:0}
+.swatch[aria-pressed=true]{box-shadow:0 0 0 2px #18212b}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}
+.btn{border:0;border-radius:9px;padding:12px 13px;font-weight:700;font-size:14px;cursor:pointer;min-height:44px}
+.primary{background:#18212b;color:white}.secondary{background:#eaf0f5;color:#18212b}.outline{background:#fff;border:1px solid #cbd5e1;color:#18212b}
+.rules{background:#f2f8f4;border:1px solid #d6eadc;border-radius:10px;padding:12px;font-size:12px;color:#315d40;margin-top:15px}
+.workspace-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.workspace-head p{color:var(--muted);margin:3px 0 0;font-size:12px}
+.canvas{background:#fff;border:1px solid var(--line);border-radius:11px;overflow:auto;padding:18px;min-height:350px}
+#drawing{display:block;width:100%;height:auto;min-width:700px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}
+.metric{background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:11px;min-width:0}
+.metric b{display:block;font-size:16px;overflow-wrap:anywhere}.metric span{font-size:11px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:12px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+.toast{font-size:12px;color:var(--muted);margin-top:10px;min-height:18px}
+@media(max-width:900px){main{grid-template-columns:1fr;max-width:760px}.panel{order:0}.workspace{order:1}}
+@media(max-width:560px){
+ header{padding:12px 14px}.pill{font-size:10px;padding:6px 8px}
+ main{margin:12px auto;padding:0 10px;gap:12px}
+ .panel,.workspace{padding:14px;border-radius:12px}
+ h1{font-size:19px}.workspace-head{margin-bottom:10px}
+ .canvas{margin:0 -2px;padding:5px;min-height:260px}
+ #drawing{min-width:700px}
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .actions{grid-template-columns:1fr 1fr}
+ th,td{padding:9px 6px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div><strong>DIELINE STUDIO</strong><small>1-800-GOT-BAGS · Packaging structure generator</small></div>
+ <div class="pill">VERSION 2 · MOBILE FRIENDLY</div>
+</header>
+<main>
+<aside class="panel">
+ <h1>Bag setup</h1><p class="sub">Choose a bag structure, then enter its finished dimensions.</p>
+ <div class="field">
+  <label for="bagType">Bag type</label>
+  <select id="bagType">
+   <option value="sonic">Sonic Weld Box Bag</option>
+   <option value="stitch">Stitched Bag</option>
+  </select>
+ </div>
+ <div id="dimensionFields">
+  <div class="field"><label for="length">Length <span class="unit">INCHES</span></label><input id="length" type="number" min="1" max="100" step="0.25" value="13"></div>
+  <div class="field"><label for="height">Height <span class="unit">INCHES</span></label><input id="height" type="number" min="1" max="100" step="0.25" value="13"></div>
+  <div class="field"><label for="gusset">Gusset <span class="unit">TOTAL · INCHES</span></label><input id="gusset" type="number" min="0.5" max="60" step="0.25" value="7"></div>
+ </div>
+ <div class="field">
+  <label>Loop colour</label>
+  <div class="color-area">
+   <div class="wheel-row">
+    <input class="wheel-input" id="customColor" type="color" value="#e9232c" aria-label="Choose loop colour from colour wheel">
+    <div class="wheel-copy"><b>Choose any colour</b><span>Tap the colour wheel to open the full colour picker.</span></div>
+   </div>
+   <div class="swatches" id="swatches" aria-label="Quick colour choices">
+    <button class="swatch" style="background:#e9232c" data-color="#e9232c" aria-label="Red" aria-pressed="true"></button>
+    <button class="swatch" style="background:#218b4b" data-color="#218b4b" aria-label="Green" aria-pressed="false"></button>
+    <button class="swatch" style="background:#111827" data-color="#111827" aria-label="Black" aria-pressed="false"></button>
+    <button class="swatch" style="background:#2563eb" data-color="#2563eb" aria-label="Blue" aria-pressed="false"></button>
+    <button class="swatch" style="background:#f59e0b" data-color="#f59e0b" aria-label="Yellow" aria-pressed="false"></button>
+    <button class="swatch" style="background:#ffffff" data-color="#ffffff" aria-label="White" aria-pressed="false"></button>
+   </div>
+  </div>
+ </div>
+ <div class="field"><label for="units">Measurement units</label><select id="units"><option value="in">Inches</option><option value="cm">Centimetres</option></select></div>
+ <div class="actions"><button class="btn primary" id="downloadSvg">Download SVG</button><button class="btn secondary" id="printPdf">Export PDF</button></div>
+ <div class="rules" id="rules"><b>Sonic Weld Box calculation rules</b><br>• Side gusset panels = G ÷ 2 each<br>• Bottom flap depth = G ÷ 2<br>• Front & back panels = Length each</div>
+ <div class="toast" id="status" aria-live="polite"></div>
+</aside>
+<section class="workspace">
+ <div class="workspace-head"><div><h2>Live dieline preview</h2><p>Measurements are displayed around the drawing, not over the centre of the panels.</p></div><button class="btn outline" id="reset">Reset dimensions</button></div>
+ <div class="canvas"><svg id="drawing" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sonic weld box bag dieline preview"></svg></div>
+ <div class="metrics">
+  <div class="metric"><b id="flatWidth">40.5 in</b><span>Total flat width</span></div>
+  <div class="metric"><b id="halfG">3.5 in</b><span>Each side gusset</span></div>
+  <div class="metric"><b id="bottomDepth">3.5 in</b><span>Bottom flap depth</span></div>
+  <div class="metric"><b id="panelHeight">13 in</b><span>Bag height</span></div>
+ </div>
+ <table><thead><tr><th>Section</th><th>Calculation</th><th>Measurement</th></tr></thead><tbody id="measureRows"></tbody></table>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let loopColor='#e9232c';
+const fmt=n=>Number.isInteger(n)?String(n):String(Number(n.toFixed(2)));
+const val=id=>Math.max(.25,Number($(id).value)||.25);
+const isStitch=()=> $('bagType').value==='stitch';
+function dimH(a,b,y,label,baseY){
+ const mid=(a+b)/2, w=Math.max(42,label.length*7+12);
+ return `<line x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke="#222" stroke-width=".9" marker-start="url(#arr)" marker-end="url(#arr)"/><line x1="${a}" y1="${y+4}" x2="${a}" y2="${baseY}" stroke="#aaa" stroke-width=".7"/><line x1="${b}" y1="${y+4}" x2="${b}" y2="${baseY}" stroke="#aaa" stroke-width=".7"/><rect x="${mid-w/2}" y="${y-17}" width="${w}" height="15" fill="#fff"/><text x="${mid}" y="${y-5}" text-anchor="middle" font-size="13" fill="#222">${label}</text>`;
+}
+function dimV(x,a,b,label){
+ return `<line x1="${x}" y1="${a}" x2="${x}" y2="${b}" stroke="#222" stroke-width=".9" marker-start="url(#arr)" marker-end="url(#arr)"/><text x="${x-9}" y="${(a+b)/2}" text-anchor="middle" font-size="13" fill="#222" transform="rotate(-90 ${x-9} ${(a+b)/2})">${label}</text>`;
+}
+function render(){
+ const L=val('length'),H=val('height'),G=val('gusset'),unit=$('units').value,factor=unit==='cm'?2.54:1,suffix=unit;
+ const f=n=>`${fmt(n*factor)} ${suffix}`;
+ const stitch=isStitch();
+ const half=G/2;
+ // Stitch bag: two body panels and two gusset panels; one full-gusset bottom flap.
+ // Sonic weld: half-gusset side panels, two full-width body panels, and half-gusset bottom flaps.
+ const panels=stitch?[L,G,L,G]:[half,L,half,half,L,half];
+ const flap=stitch?G:half;
+ const W=panels.reduce((a,b)=>a+b,0),scale=Math.min(24,900/W,350/(H+flap));
+ const left=112,top=220,bodyW=W*scale,bodyH=H*scale,flapH=flap*scale;
+ const x=[0];panels.forEach(v=>x.push(x[x.length-1]+v*scale));
+ const right=left+bodyW,bottom=top+bodyH;
+ // Give the drawing a little more breathing room than the dieline itself.
+ const width=Math.max(1120,bodyW+230),height=Math.max(720,top+bodyH+flapH+150);
+ const svg=$('drawing');svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+ const title=stitch?'STITCHED BAG SIZE':'SONIC WELD BOX BAG SIZE';
+ let out=`<defs><marker id="arr" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#222"/></marker></defs><rect width="100%" height="100%" fill="#fff"/>
+ <text x="38" y="52" font-size="27" font-weight="750" letter-spacing="-.5" fill="#218b4b">1800-GOT-BAGS</text>
+ <text x="${width-38}" y="52" text-anchor="end" font-size="18" font-weight="700" fill="#30343a">${title}</text>
+ <text x="${width-38}" y="79" text-anchor="end" font-size="16" fill="#30343a">LENGTH : ${f(L).toUpperCase()}</text>
+ <text x="${width-38}" y="103" text-anchor="end" font-size="16" fill="#30343a">GUSSET : ${f(G).toUpperCase()}</text>
+ <text x="${width-38}" y="127" text-anchor="end" font-size="16" fill="#30343a">HEIGHT : ${f(H).toUpperCase()}</text>
+ <rect x="${left}" y="${top}" width="${bodyW}" height="${bodyH}" fill="none" stroke="#777" stroke-width="1.2"/>`;
+ x.slice(1,-1).forEach(xx=>out+=`<line x1="${left+xx}" y1="${top}" x2="${left+xx}" y2="${bottom}" stroke="#888" stroke-width="1.1"/>`);
+ // Bottom flap(s), attached below the main body panel(s).
+ const flapPanels=stitch?[[0,1]]:[[1,2],[4,5]];
+ flapPanels.forEach(([a,b])=>{
+  const xa=left+x[a],xb=left+x[b],inset=Math.min(flapH*.08,(xb-xa)*.08);
+  out+=`<path d="M${xa} ${bottom}L${xa} ${bottom+flapH-inset}L${xa+inset} ${bottom+flapH}L${xb-inset} ${bottom+flapH}L${xb} ${bottom+flapH-inset}L${xb} ${bottom}" fill="none" stroke="#777" stroke-width="1.1"/>`;
+ });
+ // Handles are positioned over both main length panels.
+ const handlePanels=stitch?[[0,1],[2,3]]:[[1,2],[4,5]];
+ handlePanels.forEach(([a,b])=>{
+  const xa=left+x[a],xb=left+x[b],cx=(xa+xb)/2,pw=xb-xa,hw=pw*.43;
+  const hh=Math.min(110,Math.max(45,bodyH*.23)),stroke=Math.max(7,scale*.52),y=top+1;
+  out+=`<path d="M${cx-hw/2} ${y} C${cx-hw*.50} ${y-hh*.82},${cx-hw*.23} ${y-hh},${cx} ${y-hh} C${cx+hw*.23} ${y-hh},${cx+hw*.50} ${y-hh*.82},${cx+hw/2} ${y}" fill="none" stroke="${loopColor}" stroke-width="${stroke}"/>`;
+ });
+ // Main vertical height and bottom-flap depth dimensions, outside the panels.
+ out+=dimV(left-38,top,bottom,`${f(H)}`);
+ if(stitch){out+=dimV(left-38,bottom,bottom+flapH,`${f(G)}`)}
+ else {flapPanels.forEach(([a,b])=>out+=dimV(left+x[b]+10,bottom,bottom+flapH,`${f(flap)}`));}
+ // One dimension per panel across the top, matching the supplied reference drawing.
+ panels.forEach((v,i)=>{out+=dimH(left+x[i],left+x[i+1],top-24,`${fmt(v*factor)} ${suffix}`,top)});
+ // Light labels outside the panel area identify each section.
+ const names=stitch?['FRONT','GUSSET','BACK','GUSSET']:['SIDE','FRONT','SIDE','SIDE','BACK','SIDE'];
+ names.forEach((name,i)=>{const cx=left+(x[i]+x[i+1])/2;out+=`<text x="${cx}" y="${bottom+flapH+38}" text-anchor="middle" font-size="12" font-weight="650" fill="#596575">${name}</text>`});
+ out+=`<text x="${left+bodyW/2}" y="${bottom+flapH+62}" text-anchor="middle" font-size="12" fill="#596575">${stitch?'BOTTOM FLAP = GUSSET':'BOTTOM FLAP DEPTH = G ÷ 2'}</text>`;
+ svg.innerHTML=out;
+ $('flatWidth').textContent=f(W);$('halfG').textContent=f(stitch?G:half);$('bottomDepth').textContent=f(flap);$('panelHeight').textContent=f(H);
+ document.querySelector('#metrics .metric:nth-child(2) span').textContent=stitch?'Bottom flap width':'Each side gusset';
+ document.querySelector('#metrics .metric:nth-child(3) span').textContent='Bottom flap depth';
+ const rows=stitch?[
+  ['Front panel','L',f(L)],['First gusset','G',f(G)],['Back panel','L',f(L)],['Second gusset','G',f(G)],['Bottom flap','L × G',`${f(L)} × ${f(G)}`],['Total flat width','2L + 2G',f(W)],['Body height','H',f(H)],['Flat height','H + G',f(H+G)]
+ ]:[
+  ['Front panel','L',f(L)],['Back panel','L',f(L)],['Side gusset panels','G ÷ 2 each',f(half)],['Centre gusset','G',f(G)],['Bottom flap depth','G ÷ 2',f(flap)],['Total flat width','2L + 2G',f(W)],['Body height','H',f(H)]
+ ];
+ $('measureRows').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td></tr>`).join('');
+ $('rules').innerHTML=stitch?'<b>Stitched Bag construction</b><br>• Panel order = L + G + L + G<br>• Bottom flap = L × G<br>• Handles sit above both L panels':'<b>Sonic Weld Box calculation rules</b><br>• Side gusset panels = G ÷ 2 each<br>• Bottom flap depth = G ÷ 2<br>• Front & back panels = Length each';
+ svg.setAttribute('aria-label',`${title} dieline preview`);
+}
+['length','height','gusset','units'].forEach(id=>$(id).addEventListener('input',render));
+$('bagType').addEventListener('change',()=>{
+ if(isStitch()){$('length').value=14;$('height').value=16;$('gusset').value=10;$('status').textContent='Stitched Bag selected · reference dimensions loaded (14 × 16 × 10 in).'}
+ else{$('length').value=13;$('height').value=13;$('gusset').value=7;$('status').textContent='Sonic Weld Box Bag selected · dimensions loaded (13 × 13 × 7 in).'}
+ $('units').value='in';render();
+});
+$('swatches').addEventListener('click',e=>{const b=e.target.closest('button[data-color]');if(!b)return;loopColor=b.dataset.color;$('customColor').value=loopColor;document.querySelectorAll('.swatch').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()});
+$('customColor').addEventListener('input',e=>{loopColor=e.target.value;document.querySelectorAll('.swatch').forEach(x=>x.setAttribute('aria-pressed','false'));render()});
+$('downloadSvg').onclick=()=>{
+ const clone=$('drawing').cloneNode(true);clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+ const blob=new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download=`${isStitch()?'stitched-bag':'sonic-weld-box'}-dieline.svg`;a.click();URL.revokeObjectURL(a.href);
+ $('status').textContent='SVG downloaded. Open it in Illustrator or CorelDRAW to edit the vector elements.';
+};
+$('printPdf').onclick=()=>{
+ const w=window.open('','_blank');if(!w){$('status').textContent='Allow pop-ups to export the PDF.';return}
+ const svg=$('drawing').outerHTML,title=isStitch()?'Stitched Bag Dieline':'Sonic Weld Box Dieline';
+ w.document.write(`<html><head><title>${title}</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>@page{size:A3 landscape;margin:10mm}body{margin:0}svg{width:100%;height:auto;max-height:95vh}</style></head><body>${svg}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();$('status').textContent='In the print window, select Save as PDF.';
+};
+$('reset').onclick=()=>{const st=isStitch();$('length').value=st?14:13;$('height').value=st?16:13;$('gusset').value=st?10:7;$('units').value='in';loopColor='#e9232c';$('customColor').value=loopColor;document.querySelectorAll('.swatch').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.color===loopColor)));$('status').textContent='Dimensions reset for the selected bag type.';render()};
+// Add a stable metrics hook for the labels updated by the renderer.
+$('.metrics').id='metrics';
+render();
+</script>
+</body>
+</html>
