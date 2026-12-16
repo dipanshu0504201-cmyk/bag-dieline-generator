@@ -6,7 +6,6 @@
 <meta name="theme-color" content="#f3f5f8">
 <title>1-800-GOT-BAGS | Dieline Studio</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/svg2pdf.js/2.2.3/svg2pdf.umd.min.js"></script>
 <style>
 :root{--ink:#18212b;--muted:#687586;--line:#dce2e9;--bg:#f3f5f8;--green:#19834a}
 *{box-sizing:border-box}
@@ -189,24 +188,36 @@ $('downloadSvg').onclick=()=>{
 };
 $('printPdf').onclick=async()=>{
  const btn=$('printPdf');
- if(!window.jspdf || !window.jspdf.jsPDF){$('status').textContent='PDF library could not load. Check your internet connection and try again.';return}
- btn.disabled=true;btn.textContent='Creating PDF…';$('status').textContent='Preparing your vector PDF…';
+ if(!window.jspdf || !window.jspdf.jsPDF){$('status').textContent='PDF engine did not load. Check your internet connection and refresh.';return}
+ btn.disabled=true;btn.textContent='Creating PDF…';$('status').textContent='Rendering high-resolution dieline…';
  try{
-  const {jsPDF}=window.jspdf;
-  const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a3',compress:true});
   const svg=$('drawing').cloneNode(true);
   const vb=svg.getAttribute('viewBox').trim().split(/\s+/).map(Number);
-  const aspect=vb[2]/vb[3],pageW=400,pageH=277;
-  let drawW=pageW,drawH=drawW/aspect;
-  if(drawH>pageH){drawH=pageH;drawW=drawH*aspect}
-  const x=(420-drawW)/2,y=(297-drawH)/2;
-  await doc.svg(svg,{x,y,width:drawW,height:drawH});
+  const width=vb[2],height=vb[3],scale=3;
+  svg.setAttribute('width',String(width));svg.setAttribute('height',String(height));
+  svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  const source=new XMLSerializer().serializeToString(svg);
+  const svgBlob=new Blob([source],{type:'image/svg+xml;charset=utf-8'});
+  const objectUrl=URL.createObjectURL(svgBlob);
+  const image=new Image();
+  await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error('Could not render the dieline image'));image.src=objectUrl});
+  const canvas=document.createElement('canvas');canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);
+  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas is not supported in this browser');
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  URL.revokeObjectURL(objectUrl);
+  const png=canvas.toDataURL('image/png');
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a3',compress:true});
+  const margin=10,pageW=420,pageH=297,usableW=pageW-margin*2,usableH=pageH-margin*2;
+  const ratio=Math.min(usableW/canvas.width,usableH/canvas.height);
+  const drawW=canvas.width*ratio,drawH=canvas.height*ratio;
+  doc.addImage(png,'PNG',(pageW-drawW)/2,(pageH-drawH)/2,drawW,drawH,undefined,'FAST');
   const L=$('length').value,H=$('height').value,G=$('gusset').value;
   const safe=v=>String(v).replace(/[^0-9.]/g,'');
   doc.save('Sonic-Weld-'+safe(L)+'x'+safe(H)+'x'+safe(G)+'.pdf');
-  $('status').textContent='PDF downloaded successfully. Vector artwork is ready for print.';
+  $('status').textContent='PDF downloaded successfully.';
  }catch(err){
-  console.error(err);$('status').textContent='PDF export failed. Please refresh the page and try again.';
+  console.error('PDF export error:',err);$('status').textContent='PDF export failed: '+(err&&err.message?err.message:'Please refresh and try again.');
  }finally{btn.disabled=false;btn.textContent='Download PDF'}
 };
 $('reset').onclick=()=>{$('length').value=13;$('height').value=13;$('gusset').value=7;$('units').value='in';loopColor='#e9232c';$('customColor').value=loopColor;document.querySelectorAll('.swatch').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.color===loopColor)));$('status').textContent='Dimensions reset to 13 × 13 × 7 inches.';render()};
